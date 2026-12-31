@@ -1,0 +1,65 @@
+/* O que a barbearia acrescenta ao visual do cartão: trilha de 20, desafios e agenda. */
+.lvl.casa i{background:#D7D7DE}.lvl.veterano i{background:var(--ouro)}.lvl.lenda i{background:var(--ouro);box-shadow:0 0 0 3px rgba(242,181,68,.35)}
+.prize-ic{background:var(--ouro)}
+
+/* trilha: 20 carimbos, com os prêmios no lugar certo */
+.trail .stamps{gap:clamp(6px,2.2vw,10px);margin:16px 0 14px}
+.trail .st.mile{position:relative}
+.trail .st.mile::after{content:attr(data-n);position:absolute;right:-3px;bottom:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:var(--ouro);color:var(--escuro-2);font-size:11px;line-height:19px;text-align:center}
+.trail .st.next{border-color:#fff;border-style:solid;box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.trail .lap{font-weight:600}
+
+/* horário marcado */
+.appt{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--linha);border-radius:20px;padding:14px}
+.appt .d{width:58px;text-align:center;border-radius:14px;background:var(--escuro);color:#fff;padding:9px 0 8px;flex:none}
+.appt .d small{display:block;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;opacity:.8}
+.appt .d b{display:block;font-size:26px;font-weight:400;line-height:1.1;margin-top:3px}
+.appt .tx{flex:1;min-width:0}.appt .tx b{font-size:16px;color:var(--escuro);display:block;line-height:1.3}.appt .tx small{font-size:13px;color:var(--cinza);display:block;line-height:1.4}
+.moved{background:#FFF3CF;border:1px solid #EFCF7E;border-radius:20px;padding:16px;color:#4A3600}
+.moved b{display:block;font-size:16px;color:var(--escuro-2);margin-bottom:3px}.moved p{font-size:14px;line-height:1.45}
+.moved .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ticket.new{background:var(--escuro);color:#fff}.ticket.new .ic{color:var(--ouro);border-right-color:rgba(255,255,255,.28)}.ticket.new .use{background:var(--ouro);color:var(--escuro-2)}
+
+/* desafios */
+.rw .won{display:inline-flex;gap:5px;align-items:center;color:#13693A;font-size:13px;font-weight:700}
+.rw .won .ico{width:15px;height:15px;stroke-width:3}
+.rw .gain{color:var(--escuro);font-weight:700;font-size:13px;margin-top:4px}
+.rw.done{opacity:.72}
+.rw.far .ic{opacity:.75}
+.sec-p{font-size:14px;color:var(--cinza);margin:-4px 0 12px;line-height:1.45}
+
+/* marcar horário */
+.step{margin-bottom:22px}
+.step h2{margin-bottom:10px}
+.section>.step:first-child>h2{color:#fff;margin-top:0}
+.opts{display:grid;gap:8px}
+.opts.two{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.two .opt{padding:8px 11px;gap:9px;font-size:14px;min-height:56px}.opts.two .opt span:nth-child(2){line-height:1.25}.opts.two .opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}.opts.two .bx{grid-row:1/3}.opts.two .opt small{font-size:13px}.opts.two .bx{width:21px;height:21px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;background:#fff;border:1.5px solid var(--linha);border-radius:16px;font-weight:600;font-size:15px;text-align:left;cursor:pointer;color:var(--escuro)}
+.opt span{flex:1}.opt small{color:var(--cinza);font-weight:600;font-size:14px}
+.opt .bx{width:24px;height:24px;border-radius:50%;border:2px solid var(--linha);display:grid;place-items:center;color:transparent;flex:none}
+.opt .bx.sq{border-radius:7px}.opt .bx .ico{width:14px;height:14px;stroke-width:3.4}
+.opt.on{border-color:var(--acao);background:color-mix(in srgb,var(--marca) 7%,#fff)}.opt.on .bx{background:var(--acao);border-color:var(--acao);color:#fff}
+.pills{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;min-height:46px;padding:0 18px;border-radius:99px;border:1.5px solid var(--linha);background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:var(--escuro)}
+.pill.on{background:var(--acao);border-color:var(--acao);color:var(--sobre)}
+.dayp{flex:none;width:60px;min-height:74px;border-radius:16px;border:1.5px solid var(--linha);background:#fff;cursor:pointer;display:grid;place-content:center;justify-items:center;gap:2px;color:var(--escuro)}
+.dayp small{font-size:12px;font-weight:700;color:var(--cinza)}.dayp b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:23px;line-height:1.1}
+.dayp.on{background:var(--acao);border-color:var(--acao);color:var(--sobre)}.dayp.on small{color:inherit;opacity:.85}
+.dayp.locked{background:var(--claro-2);color:var(--cinza)}.dayp.locked .ico{width:17px;height:17px}
+.turn{font-size:13px;font-weight:700;color:var(--cinza);margin:12px 2px 7px}
+.times{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tm{min-height:48px;border-radius:13px;border:1.5px solid var(--linha);background:#fff;font-weight:700;font-size:15px;cursor:pointer;color:var(--escuro);display:flex;align-items:center;justify-content:center;gap:4px;font-variant-numeric:tabular-nums}
+.tm.ocupado{background:var(--claro-2);border-color:transparent;color:#756A62;text-decoration:line-through}
+.tm.passe{border-color:var(--ouro-2);background:#FFF6DE;color:#5F4508}.tm.passe .ico{width:15px;height:15px;stroke-width:2.2}
+.legend{display:flex;gap:9px;align-items:center;font-size:13px;color:var(--cinza);margin-top:12px;line-height:1.4}
+.legend .ico{width:19px;height:19px;color:#96650B}
+.sum{background:var(--claro);border-radius:16px;padding:4px 14px;margin-bottom:14px}
+.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--linha);font-size:15px}.sum div:last-child{border:0}
+.sum span{color:var(--cinza)}.sum b{text-align:right;color:var(--escuro)}
+.won-list{display:grid;gap:10px;margin-top:14px;text-align:left}
+.won-list .ticket{margin:0;cursor:default}
+.lookrow{display:flex;align-items:center;gap:12px;background:var(--escuro);color:#fff;border-radius:18px;padding:13px 14px;margin-bottom:10px;width:100%;border:0;text-align:left;cursor:pointer;font:inherit;text-decoration:none}
+.lookrow .ic{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.12);display:grid;place-items:center;flex:none;color:var(--ouro)}
+.lookrow b{display:block;font-size:15px}.lookrow small{display:block;font-size:13px;opacity:.8;line-height:1.35}.lookrow .go{color:var(--ouro)}
+@media (max-width:350px){.times{grid-template-columns:repeat(3,minmax(0,1fr))}}
