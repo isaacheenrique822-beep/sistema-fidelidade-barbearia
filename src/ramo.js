@@ -83,10 +83,10 @@ export const GAMES = [
 // Provador de cortes: os 5 modelos que o cliente experimenta na própria foto.
 // O desenho de cada um está em public/shared/cortes.js, pelo mesmo id.
 export const LOOKS = [
-  { id: 'degrade', nome: 'Degradê com franja', texto: 'Franja curta e texturizada, lateral sumindo' },
+  { id: 'degrade', nome: 'Degradê com franja', texto: 'Franja texturizada na testa, lateral sumindo' },
   { id: 'social', nome: 'Social de lado', texto: 'Risca lateral, penteado e alinhado' },
   { id: 'moicano', nome: 'Moicano disfarçado', texto: 'Volume no meio, laterais sumindo' },
-  { id: 'topete', nome: 'Topete', texto: 'Volume para cima e para trás' },
+  { id: 'topete', nome: 'Topete', texto: 'Volume na frente, jogado para o lado' },
   { id: 'cacheado', nome: 'Cacheado com degradê', texto: 'Cachos soltos em cima, lateral curta' },
 ];
 

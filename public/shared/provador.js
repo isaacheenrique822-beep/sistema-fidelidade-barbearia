@@ -2,7 +2,7 @@
 // Tudo acontece no aparelho. A foto não é enviada nem guardada em lugar nenhum.
 import { $, $$, esc } from './api.js';
 import { icon } from './icons.js';
-import { readHead, drawCut, hasFade, defaultFade } from './cortes.js';
+import { readHead, drawCut, loadCuts, hasFade, defaultFade } from './cortes.js';
 
 // Leitor de rosto e cabelo (MediaPipe, do Google). São 34 MB: vêm do endereço oficial na primeira vez e ficam guardados
 // no aparelho. O terceiro valor é a impressão digital do arquivo: se vier diferente, não é usado.
@@ -12,8 +12,9 @@ const FILES = [
   ['https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', 3758596, 'ZBhOIpsmMQe8K4BMZiXbE0H/K7cxh0sLzC/mVE4Lyf8='],
 ];
 const STORE = 'provador-1';
+let cuts = null; // recortes de cabelo dos cinco cortes
 const TOTAL = FILES.reduce((s, f) => s + f[1], 0);
-const BEST = 190, LEAST = 38; // meia largura do rosto, em pixels: tamanho de trabalho e o mínimo aceitável
+const BEST = 230, LEAST = 38; // meia largura do rosto, em pixels: tamanho de trabalho e o mínimo aceitável
 const FADES = [['baixo', 'Baixo'], ['medio', 'Médio'], ['alto', 'Alto']];
 const breathe = () => new Promise(r => setTimeout(r, 30)); // deixa a tela respirar entre um corte e outro
 
@@ -35,7 +36,7 @@ async function getFile([url, , sum], onBytes) {
 function loadEngine(onProgress) {
   engine ||= (async () => {
     let got = 0; const step = n => { got += n; engine.report?.(Math.min(.99, got / TOTAL)); };
-    const [wasm, hair, points] = await Promise.all(FILES.map(f => getFile(f, step)));
+    const [wasm, hair, points] = await Promise.all([...FILES.map(f => getFile(f, step)), loadCuts().then(c => { cuts = c; })]);
     const { ImageSegmenter, FaceLandmarker } = await import('/visao/vision_bundle.mjs');
     const url = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' })), fs = { wasmLoaderPath: '/visao/vision_wasm_internal.js', wasmBinaryPath: url };
     const base = b => ({ modelAssetBuffer: new Uint8Array(b), delegate: 'CPU' });
@@ -63,22 +64,32 @@ async function study(img) {
   if (r < LEAST) throw new Oops('O rosto ficou pequeno demais. Chegue mais perto e tire outra.');
   const cx = (l[127].x + l[356].x) / 2 * iw, cy = (l[127].y + l[356].y) / 2 * ih;
   const x0 = Math.max(0, cx - r * 2.6), y0 = Math.max(0, cy - r * 3.1), x1 = Math.min(iw, cx + r * 2.6), y1 = Math.min(ih, cy + r * 3.1), k = Math.min(1.6, BEST / r);
-  const photo = scaled(img, x0, y0, x1 - x0, y1 - y0, (x1 - x0) * k, (y1 - y0) * k);
+  let photo = scaled(img, x0, y0, x1 - x0, y1 - y0, (x1 - x0) * k, (y1 - y0) * k), pad = Math.max(0, Math.round((r * 2.75 - (cy - y0)) * k));
+  // Foto rente à cabeça: abre espaço em cima para o cabelo novo caber.
+  if (pad) { const c = scaled(photo, 0, 0, photo.width, 2, photo.width, photo.height + pad); c.getContext('2d').drawImage(photo, 0, pad); photo = c; pad += 2; }
   const lm = face.detect(photo).faceLandmarks[0]; if (!lm) throw new Oops('Não consegui ler o rosto. Tire outra, de frente e sem cortar a cabeça.');
   await breathe();
-  const res = seg.segment(photo), m = res.confidenceMasks.map(v => v.getAsFloat32Array().slice()); res.close();
-  const h = readHead(photo, lm, { hair: m[1], neck: m[2], face: m[3], cloth: m[4] });
+  const read = c => { const res = seg.segment(c), m = res.confidenceMasks.map(v => v.getAsFloat32Array().slice()); res.close(); return m; }, m = read(photo), W = photo.width, H = photo.height;
+  await breathe();
+  // Segunda leitura, só da cabeça: o contorno do cabelo e da pele sai com mais detalhe.
+  const u = halfFace(lm, W, H), mx = (lm[127].x + lm[356].x) / 2 * W, my = (lm[127].y + lm[356].y) / 2 * H, a0 = Math.max(0, mx - u * 1.7) | 0, b0 = Math.max(0, my - u * 2.6) | 0, a1 = Math.min(W, mx + u * 1.7) | 0, b1 = Math.min(H, my + u * .8) | 0, w = a1 - a0;
+  const near = read(scaled(photo, a0, b0, w, b1 - b0, w, b1 - b0));
+  for (let y = b0; y < b1; y++) for (let x = a0; x < a1; x++) { const t = Math.max(0, Math.min(1, Math.min(x - a0, a1 - x, y - b0 + 40, b1 - y) / 30)), i = y * W + x, j = (y - b0) * w + x - a0; for (const q of [1, 3]) m[q][i] += (near[q][j] - m[q][i]) * t; }
+  const h = readHead(photo, lm, { hair: m[1], neck: m[2], face: m[3], cloth: m[4], other: m[5] }, pad);
+  if (pad) photo.getContext('2d').putImageData(h.plate, h.box[0], h.box[1], 0, 0, h.plate.width, pad);
   if (Math.abs(h.yaw) > 48) throw new Oops('O rosto está muito de lado. Vire um pouco mais para a frente.');
   h.tips = tips(h, m, (cy - y0) / r);
   return h;
 }
 // Avisos que ajudam a foto a ficar melhor. O corte aparece mesmo assim.
 function tips(h, m, room) {
-  let low = 0, hat = 0; const step = 3, cell = step * step / (h.hw * h.hw);
-  for (let y = 0; y < h.H; y += step) for (let x = 0; x < h.W; x += step) { const i = y * h.W + x, v = (-y - h.O[1]) / h.hw; if (v < -.75 && m[1][i] > .6) low += cell; if (v > .75 && m[5][i] > .5) hat += cell; }
+  let low = 0, hat = 0, over = 0, seen = 0, hid = 0; const brow = Math.min(h.lm[105].y, h.lm[334].y) * h.H; const step = 3, cell = step * step / (h.hw * h.hw);
+  for (let y = 0; y < h.H; y += step) for (let x = 0; x < h.W; x += step) { const i = y * h.W + x, v = (-y - h.O[1]) / h.hw; if (v < -.75 && m[1][i] > .6) low += cell; if (v > .75 && m[5][i] > .5) hat += cell; if (y > brow && h.oval[i] && Math.abs(x - h.O[0]) < h.hw * .75 && v > -.3 && m[1][i] > .5) over += cell; if (y < brow && h.oval[i] && Math.abs(x - h.O[0]) < h.hw * .6) { seen++; if (m[1][i] > .35) hid++; } }
   if (hat > .5) return 'Parece que tem boné ou algo na cabeça. Tire e faça outra foto.';
+  if (hid > seen * .5) return 'O cabelo cobre a testa. Jogue para trás e tire outra para o corte ficar fiel.';
+  if (over > .012) return 'Tem cabelo caindo no rosto. Jogue para trás e tire outra para ficar limpo.';
   if (low > .25) return 'Cabelo comprido na foto: prenda atrás para o resultado ficar mais fiel.';
-  if (room < 2.05) return 'O topo da cabeça ficou perto da borda. Afaste um pouco a câmera.';
+  if (room < 1.7) return 'O topo da cabeça ficou perto da borda. Afaste um pouco a câmera.';
   if (Math.min(...h.earSeen) < .02 && Math.max(...h.earSeen) < .05) return 'O cabelo cobre as orelhas. Com elas à mostra, a lateral fica mais fiel.';
   return '';
 }
@@ -146,7 +157,7 @@ const keyOf = (id, fade) => `${id}:${hasFade(id) ? fade : ''}`;
 const fadeOf = id => P.fade[id] || defaultFade(id);
 function render(id) {
   const k = keyOf(id, fadeOf(id));
-  if (!P.cache.has(k)) P.cache.set(k, drawCut(P.head, id, { fade: fadeOf(id) }));
+  if (!P.cache.has(k)) P.cache.set(k, drawCut(P.head, id, cuts[id], { fade: fadeOf(id) }));
   return P.cache.get(k);
 }
 // Miniatura fechada na cabeça.

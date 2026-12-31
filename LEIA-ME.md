@@ -42,11 +42,13 @@ Abra http://localhost:3420/demo.
 
 A foto é lida e desenhada no próprio celular. Ela não é enviada nem guardada. Na primeira abertura, o celular baixa cerca de 34 MB dos endereços oficiais do Google e do jsDelivr, e depois guarda. Por isso esses arquivos não ficam nesta pasta. A câmera ao vivo só funciona em endereço `https` (o Vercel já é).
 
+Os cinco cortes são cabelo de verdade, recortado de fotos de uso livre (créditos em `public/cortes/CREDITOS.txt`). O app encaixa o recorte na cabeça do cliente e acerta cor, luz e degradê.
+
 Melhor resultado: rosto de frente, luz no rosto, testa e orelhas à mostra. Cabelo comprido precisa estar preso.
 
 ## Mudar de ramo
 
-Serviços, gamificações, prêmios, níveis e regras ficam em `src/ramo.js`. Para outro negócio, é esse arquivo que muda. O desenho dos cortes fica em `public/shared/cortes.js`.
+Serviços, gamificações, prêmios, níveis e regras ficam em `src/ramo.js`. Para outro negócio, é esse arquivo que muda. O encaixe dos cortes fica em `public/shared/cortes.js` e os recortes de cabelo em `public/cortes/`.
 
 ## Conferir se está tudo certo
 
